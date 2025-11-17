@@ -1,0 +1,58 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../src/autoload.php';
+
+use BlackCat\Supply\Sbom\SbomGenerator;
+
+$argv = $_SERVER['argv'] ?? [];
+$command = $argv[1] ?? 'help';
+$args = array_slice($argv, 2);
+
+switch ($command) {
+    case 'sbom:generate':
+        generateSbom($args);
+        break;
+    case 'vendor:list':
+        listVendors();
+        break;
+    case 'help':
+    default:
+        printHelp();
+        exit($command === 'help' ? 0 : 1);
+}
+
+function generateSbom(array $args): void
+{
+    $path = $args[0] ?? null;
+    if ($path === null) {
+        fwrite(STDERR, "Usage: supply sbom:generate <project-path>\n");
+        exit(1);
+    }
+    $generator = new SbomGenerator();
+    $doc = $generator->generateFromComposer($path);
+    echo json_encode($doc->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
+}
+
+function listVendors(): void
+{
+    $file = __DIR__ . '/../attestations/vendors.json';
+    if (!is_file($file)) {
+        echo "[]\n";
+        return;
+    }
+
+    echo file_get_contents($file);
+}
+
+function printHelp(): void
+{
+    echo <<<TXT
+BlackCat Supply CLI
+
+Usage:
+  supply sbom:generate <path>
+  supply vendor:list
+TXT;
+}

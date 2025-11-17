@@ -1,0 +1,14 @@
+[
+  {
+    "id": "blackcat-core",
+    "status": "approved",
+    "last_review": "2024-05-01",
+    "notes": "Core maintained by internal team. Linked to governance/compliance feed."
+  },
+  {
+    "id": "3rd-party-widget",
+    "status": "pending",
+    "last_review": "2024-04-15",
+    "notes": "Requires updated SOC2 report."
+  }
+]
